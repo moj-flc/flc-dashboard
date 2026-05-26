@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parallel Works — Dashboard Editor</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#071525;--blue:#1a6fc4;--blue2:#1558a0;
+  --gold:#E8C46A;--green:#27ae60;--red:#e74c3c;
+  --border:#dde3ed;--bg:#f0f3f8;--card:#ffffff;
+  --text:#1a2535;--muted:#6b7a8d;--light:#f8f9fb;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Inter',system-ui,sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;
+}
+
+/* ── HEADER ── */
+.header{
+  background:var(--navy);
+  padding:20px 24px;
+  display:flex;align-items:center;gap:14px;
+  position:sticky;top:0;z-index:10;
+  box-shadow:0 2px 12px rgba(0,0,0,0.3);
+}
+.header-logo{
+  background:var(--gold);color:var(--navy);
+  font-weight:800;font-size:13px;padding:5px 10px;
+  border-radius:5px;letter-spacing:1px;flex-shrink:0;
+}
+.header-title{color:#fff;font-size:17px;font-weight:600}
+.header-sub{color:rgba(255,255,255,0.45);font-size:12px;margin-top:1px}
+
+/* ── MAIN ── */
+.container{max-width:560px;margin:0 auto;padding:24px 16px 48px}
+
+/* ── STATUS BAR ── */
+.status-bar{
+  border-radius:10px;padding:12px 16px;margin-bottom:20px;
+  font-size:14px;font-weight:500;display:flex;align-items:center;gap:10px;
+  display:none;
+}
+.status-bar.success{background:#eafaf1;border:1px solid #a9dfc8;color:#1e8449}
+.status-bar.error{background:#fdf0ef;border:1px solid #f5b7b1;color:#c0392b}
+.status-bar.loading{background:#eaf4ff;border:1px solid #aed6f1;color:#1a6fc4}
+.status-bar.show{display:flex}
+
+/* ── SECTION ── */
+.section{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;margin-bottom:16px;overflow:hidden;
+}
+.section-header{
+  padding:16px 20px 14px;
+  border-bottom:1px solid var(--border);
+  background:var(--light);
+}
+.section-header h2{
+  font-size:15px;font-weight:700;color:var(--text);
+  display:flex;align-items:center;gap:8px;
+}
+.section-header p{font-size:12px;color:var(--muted);margin-top:3px}
+.icon{font-size:18px}
+.section-body{padding:20px}
+
+/* ── FORM FIELDS ── */
+.field{margin-bottom:18px}
+.field:last-child{margin-bottom:0}
+label{
+  display:block;font-size:12px;font-weight:700;
+  color:var(--muted);letter-spacing:.5px;
+  text-transform:uppercase;margin-bottom:7px;
+}
+input[type="text"],input[type="date"],textarea{
+  width:100%;padding:11px 14px;
+  border:1.5px solid var(--border);border-radius:9px;
+  font-family:'Inter',sans-serif;font-size:15px;
+  color:var(--text);background:#fff;
+  transition:border-color .2s,box-shadow .2s;
+  outline:none;
+}
+input[type="text"]:focus,input[type="date"]:focus,textarea:focus{
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(26,111,196,0.12);
+}
+textarea{resize:vertical;min-height:90px;line-height:1.6}
+.hint{font-size:12px;color:var(--muted);margin-top:5px}
+
+/* ── PREVIEW CHIP ── */
+.preview{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#f0f3f8;border:1px solid var(--border);
+  border-radius:6px;padding:5px 11px;
+  font-size:13px;color:var(--muted);margin-top:8px;
+}
+.preview strong{color:var(--text)}
+
+/* ── SAVE BUTTON ── */
+.save-btn{
+  width:100%;padding:15px;
+  background:var(--blue);color:#fff;
+  border:none;border-radius:11px;
+  font-family:'Inter',sans-serif;font-size:16px;font-weight:700;
+  cursor:pointer;transition:background .2s,transform .1s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin-top:8px;
+}
+.save-btn:hover{background:var(--blue2)}
+.save-btn:active{transform:scale(.98)}
+.save-btn:disabled{background:#b0bec5;cursor:not-allowed}
+
+/* ── TOKEN SECTION ── */
+.token-section{
+  background:#fff8e6;border:1.5px solid #f5d98a;
+  border-radius:14px;padding:18px 20px;margin-bottom:16px;
+}
+.token-section h3{font-size:14px;font-weight:700;color:#7d5a00;margin-bottom:4px}
+.token-section p{font-size:13px;color:#a07820;margin-bottom:12px}
+.token-row{display:flex;gap:8px}
+.token-row input{flex:1;padding:10px 13px;border:1.5px solid #f5d98a;border-radius:8px;font-size:14px;font-family:'Inter',sans-serif;background:#fffdf0}
+.token-row input:focus{outline:none;border-color:#e5be6a;box-shadow:0 0 0 3px rgba(229,190,106,0.2)}
+.token-btn{
+  padding:10px 16px;background:#e5a820;color:#fff;
+  border:none;border-radius:8px;font-weight:700;font-size:14px;
+  cursor:pointer;white-space:nowrap;font-family:'Inter',sans-serif;
+}
+.token-btn:hover{background:#c98f10}
+.token-saved{
+  font-size:12px;color:var(--green);font-weight:600;
+  display:none;margin-top:6px;
+}
+
+/* ── CURRENT DATA BOX ── */
+.current-box{
+  background:var(--light);border:1px solid var(--border);
+  border-radius:9px;padding:12px 14px;margin-bottom:18px;
+}
+.current-box .current-label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}
+.current-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--border);font-size:13px}
+.current-row:last-child{border-bottom:none}
+.current-row span:first-child{color:var(--muted)}
+.current-row span:last-child{font-weight:600;text-align:right;max-width:60%}
+
+/* ── READONLY INFO ── */
+.readonly-section{
+  background:var(--light);border:1px solid var(--border);
+  border-radius:14px;padding:16px 20px;margin-bottom:16px;
+}
+.readonly-section h3{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:12px;letter-spacing:.3px;text-transform:uppercase}
+.readonly-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;border-bottom:1px solid var(--border);font-size:14px;
+}
+.readonly-row:last-child{border-bottom:none}
+.readonly-row .rl{color:var(--muted)}
+.readonly-row .rv{font-weight:600}
+.dot-live{display:inline-block;width:7px;height:7px;border-radius:50%;background:#27ae60;margin-right:5px;vertical-align:middle}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">FLC</div>
+  <div>
+    <div class="header-title">Dashboard Editor</div>
+    <div class="header-sub">Parallel Works Info Screen</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- STATUS -->
+  <div class="status-bar" id="status-bar"></div>
+
+  <!-- LIVE DATA (read-only) -->
+  <div class="readonly-section">
+    <h3><span class="dot-live"></span>Live data — updated automatically</h3>
+    <div class="readonly-row"><span class="rl">Duty Manager</span><span class="rv" id="live-duty">Loading...</span></div>
+    <div class="readonly-row"><span class="rl">TCC Operators</span><span class="rv" id="live-tcc">Loading...</span></div>
+    <div class="readonly-row"><span class="rl">Absent today</span><span class="rv" id="live-absent">Loading...</span></div>
+    <div class="readonly-row"><span class="rl">Last updated</span><span class="rv" id="live-updated">Loading...</span></div>
+  </div>
+
+  <!-- GITHUB TOKEN -->
+  <div class="token-section" id="token-section">
+    <h3>🔑 GitHub Token — one-time setup</h3>
+    <p>Enter your GitHub token once. It will be saved on this device so you don't need to enter it again.</p>
+    <div class="token-row">
+      <input type="password" id="token-input" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+      <button class="token-btn" onclick="saveToken()">Save</button>
+    </div>
+    <div class="token-saved" id="token-saved">✅ Token saved on this device</div>
+  </div>
+
+  <!-- NEXT IMMERSION -->
+  <div class="section">
+    <div class="section-header">
+      <h2><span class="icon">📅</span> Next Immersion</h2>
+      <p>The date shown in the bottom-right of the info screen</p>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="imm-date" onchange="updateImmersionPreview()">
+        <div class="hint">Pick the date from the calendar above</div>
+      </div>
+      <div class="preview" id="imm-preview" style="display:none">
+        Will show: <strong id="imm-preview-text"></strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTICE -->
+  <div class="section">
+    <div class="section-header">
+      <h2><span class="icon">📢</span> Notice</h2>
+      <p>Announcement shown in the bottom-right of the info screen</p>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label>Notice text</label>
+        <textarea id="notice-text" placeholder="e.g. Safety meeting tomorrow at 08:00 in the main hall. All personnel must attend."></textarea>
+        <div class="hint">Leave empty to show nothing. Max ~200 characters for best display.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPEED LIMIT -->
+  <div class="section">
+    <div class="section-header">
+      <h2><span class="icon">🚛</span> Max Transport Speed</h2>
+      <p>Current speed limit shown on screen</p>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label>Speed (km/h)</label>
+        <input type="text" id="speed-val" placeholder="30" style="max-width:120px">
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVE -->
+  <button class="save-btn" id="save-btn" onclick="saveData()">
+    <span>💾</span> Save to Info Screen
+  </button>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  CONFIGURATION — your GitHub Gist details
+// ═══════════════════════════════════════════════
+const GIST_ID    = '6bb69be1436ae0d07711775d9d96bd7f';
+const GIST_RAW   = `https://gist.githubusercontent.com/moj-flc/${GIST_ID}/raw/dashboard-data.json`;
+const GIST_API   = `https://api.github.com/gists/${GIST_ID}`;
+// ═══════════════════════════════════════════════
+
+const MONTHS = ['January','February','March','April','May','June',
+                'July','August','September','October','November','December'];
+
+// ── Token management ──────────────────────────
+function getToken() { return localStorage.getItem('gh_token') || ''; }
+function saveToken() {
+  const t = document.getElementById('token-input').value.trim();
+  if (!t) return;
+  localStorage.setItem('gh_token', t);
+  document.getElementById('token-saved').style.display = 'block';
+  document.getElementById('token-input').value = '';
+  checkTokenUI();
+  showStatus('Token saved on this device.', 'success');
+}
+function checkTokenUI() {
+  const has = !!getToken();
+  document.getElementById('token-section').style.display = has ? 'none' : 'block';
+}
+
+// ── Status bar ────────────────────────────────
+function showStatus(msg, type) {
+  const el = document.getElementById('status-bar');
+  el.textContent = type === 'loading' ? '⏳ ' + msg
+                 : type === 'success' ? '✅ ' + msg
+                 : '❌ ' + msg;
+  el.className = `status-bar show ${type}`;
+  if (type !== 'loading') setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+// ── Load current data ─────────────────────────
+async function loadCurrent() {
+  try {
+    const d = await (await fetch(GIST_RAW + '?t=' + Date.now())).json();
+
+    // Live read-only section
+    document.getElementById('live-duty').textContent    = d.duty_manager || '—';
+    document.getElementById('live-tcc').textContent     = Array.isArray(d.tcc_operators) && d.tcc_operators.length ? d.tcc_operators.join(', ') : 'None';
+    document.getElementById('live-absent').textContent  = Array.isArray(d.absent_today) && d.absent_today.length ? d.absent_today.join(', ') : 'Everyone present';
+    if (d.updated_utc) {
+      const upd = new Date(d.updated_utc);
+      document.getElementById('live-updated').textContent = upd.toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'}) + ' — ' + upd.toLocaleDateString('da-DK',{day:'numeric',month:'short'});
+    }
+
+    // Pre-fill editable fields
+    if (d.next_immersion_iso) {
+      document.getElementById('imm-date').value = d.next_immersion_iso;
+      updateImmersionPreview();
+    }
+    if (d.notice)      document.getElementById('notice-text').value = d.notice;
+    if (d.speed_limit) document.getElementById('speed-val').value   = d.speed_limit;
+
+  } catch(e) {
+    console.error('Load error:', e);
+  }
+}
+
+// ── Immersion preview ─────────────────────────
+function updateImmersionPreview() {
+  const val = document.getElementById('imm-date').value;
+  const prev = document.getElementById('imm-preview');
+  const txt  = document.getElementById('imm-preview-text');
+  if (!val) { prev.style.display = 'none'; return; }
+  const d = new Date(val + 'T12:00:00');
+  const diff = Math.ceil((d - new Date()) / 86400000);
+  const countdown = diff > 0 ? ` (in ${diff} day${diff!==1?'s':''})` : diff===0?' (TODAY)':'';
+  txt.textContent = `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}${countdown}`;
+  prev.style.display = 'inline-flex';
+}
+
+// ── Save data ─────────────────────────────────
+async function saveData() {
+  const token = getToken();
+  if (!token) {
+    showStatus('Please enter your GitHub token first.', 'error');
+    document.getElementById('token-section').style.display = 'block';
+    document.getElementById('token-section').scrollIntoView({behavior:'smooth'});
+    return;
+  }
+
+  const btn = document.getElementById('save-btn');
+  btn.disabled = true;
+  showStatus('Saving to info screen...', 'loading');
+
+  try {
+    // Read current full data first so we don't overwrite Power Automate fields
+    const current = await (await fetch(GIST_RAW + '?t=' + Date.now())).json();
+
+    // Build immersion display string
+    const dateVal = document.getElementById('imm-date').value;
+    let immDisplay = current.next_immersion || '';
+    if (dateVal) {
+      const d = new Date(dateVal + 'T12:00:00');
+      immDisplay = `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    // Merge — only overwrite the manual fields
+    const updated = {
+      ...current,
+      next_immersion:     immDisplay,
+      next_immersion_iso: dateVal || current.next_immersion_iso || '',
+      notice:             document.getElementById('notice-text').value.trim(),
+      speed_limit:        document.getElementById('speed-val').value.trim() || '30',
+    };
+
+    const res = await fetch(GIST_API, {
+      method: 'PATCH',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type':  'application/json',
+      },
+      body: JSON.stringify({
+        files: {
+          'dashboard-data.json': {
+            content: JSON.stringify(updated)
+          }
+        }
+      })
+    });
+
+    if (res.ok) {
+      showStatus('Saved! The screen will update within 5 minutes.', 'success');
+    } else if (res.status === 401) {
+      showStatus('Token rejected — please re-enter your GitHub token.', 'error');
+      localStorage.removeItem('gh_token');
+      checkTokenUI();
+    } else {
+      showStatus(`Save failed (${res.status}). Try again.`, 'error');
+    }
+  } catch(e) {
+    showStatus('Network error — check your connection.', 'error');
+  }
+
+  btn.disabled = false;
+}
+
+// ── Boot ──────────────────────────────────────
+checkTokenUI();
+loadCurrent();
+</script>
+</body>
+</html>
